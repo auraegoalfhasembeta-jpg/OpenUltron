@@ -23,7 +23,8 @@ jobs:
       - name: Build Frontend
         working-directory: ./frontend
         run: |
-          npm install
+          npm install -g npm@latest
+          npm install --engine-strict=false
           npm run build:tauri
       - name: Build Android APK
         working-directory: ./android

@@ -29,8 +29,11 @@ jobs:
       - name: Build Android APK
         working-directory: ./android
         run: |
-          ../frontend/node_modules/.bin/tauri android init || true
-          ../frontend/node_modules/.bin/tauri android build --apk --debug --target aarch64
+          if [ ! -d "src-tauri/gen/android" ]; then
+            ../frontend/node_modules/.bin/tauri android init
+          fi
+          chmod +x src-tauri/gen/android/gradlew
+          ../frontend/node_modules/.bin/tauri android build --apk --debug --target aarch64 --verbose
       - uses: actions/upload-artifact@v4
         with:
           name: openultron-apk

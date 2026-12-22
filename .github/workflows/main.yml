@@ -9,10 +9,27 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Build Debug APK
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Setup Android SDK & NDK
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "ndk;27.0.12077973" "build-tools;35.0.0"
+      - name: Build Frontend
+        working-directory: ./frontend
+        run: |
+          npm install
+          npm run build:tauri
+      - name: Build Android APK
         working-directory: ./android
-        run: gradle assembleDebug
+        run: |
+          ../frontend/node_modules/.bin/tauri android init || true
+          ../frontend/node_modules/.bin/tauri android build --apk --debug --target aarch64
       - uses: actions/upload-artifact@v4
         with:
           name: openultron-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: android/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
